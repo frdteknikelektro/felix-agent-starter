@@ -51,10 +51,10 @@ docker compose port felix 3000
 curl http://127.0.0.1:$(docker compose port felix 3000 | awk -F: '{print $NF}')/healthz
 ```
 
-Setup creates `.env` interactively. Configure at least one 🧠 harness and one 💬
-message source, then open the Owner Console at
-the port reported by `docker compose port felix 3000` and sign in with
-`OWNER_UI_SECRET`.
+Setup creates `.env` interactively. Quick start uses OpenCode's free model;
+Custom setup lets you choose a different harness and provider. Message channels
+are optional. Open the Owner Console at the port reported by
+`docker compose port felix 3000` and sign in with `OWNER_UI_SECRET`.
 
 On macOS/Linux/WSL, the `UID` and `GID` supplied to either setup command are
 also saved in `.env`, keeping the setup container and the Felix runtime aligned
@@ -63,8 +63,10 @@ with the host user that owns `workspace/`.
 ### 🖥️ Owner Console
 
 The console is bound to loopback (`127.0.0.1`) by default. Docker assigns a
-random host port unless `FELIX_PORT` is set. Exposing it beyond the local host
-requires a customer-managed HTTPS reverse proxy and appropriate firewall rules.
+random host port unless `FELIX_PORT` is set. For private HTTPS access from
+other devices, open **Settings → Remote access** and sign in to Tailscale.
+Alternatively, use a customer-managed HTTPS reverse proxy and appropriate
+firewall rules. Keep Owner authentication enabled.
 
 The Compose file uses an isolated Docker bridge network. It also maps
 `host.docker.internal` for the optional `felix-browser` skill, which connects
@@ -110,9 +112,9 @@ The setup service uses the image selected by `FELIX_IMAGE`, so setup and runtime
 always use the same release. To select a different tag or an immutable digest:
 
 ```bash
-export FELIX_IMAGE=frdinawan/felix-agent:0.6.1
-# Or pin the verified 0.6.1 multi-architecture digest:
-# export FELIX_IMAGE=frdinawan/felix-agent@sha256:55f42c2b21502ba2037649290b1351ac63110162f1bf53a94e2ccb72be5235a3
+export FELIX_IMAGE=frdinawan/felix-agent:0.8.0
+# Or pin the verified 0.8.0 multi-architecture digest:
+# export FELIX_IMAGE=frdinawan/felix-agent@sha256:63c62f85277f29b41bed3be208c63b51ed08cad2973eed3693efb8eecbb30b9d
 docker compose --profile setup pull
 docker compose --profile setup run --rm setup
 docker compose up -d --wait
@@ -120,7 +122,18 @@ docker compose up -d --wait
 
 For upgrades, back up `.env` and the complete `workspace/` directory first,
 then change `FELIX_IMAGE`, run `docker compose pull`, and restart with
-`docker compose up -d --wait`.
+`docker compose up -d --wait`. An existing `FELIX_IMAGE` in `.env` or the shell
+overrides this repository's default; update that value explicitly when upgrading.
+Rerun Setup only when you want to change configuration.
+
+When upgrading from 0.6.x, Remote access now joins Tailscale from the Owner
+Console. `TS_AUTHKEY` is no longer used; Setup removes it on its next save.
+An existing joined node stays connected, but an ephemeral-key node must rejoin
+from Remote access. See the [0.8.0 release notes](https://github.com/frdteknikelektro/felix-agent/releases/tag/v0.8.0).
+
+The 0.8.0 release includes a temporary owner-accepted FFmpeg vulnerability
+(CVE-2026-135736); FFmpeg remains unpatched. The expiring acceptance and scan
+reports are attached to that release.
 
 ## 💾 Persistent data and secrets
 
