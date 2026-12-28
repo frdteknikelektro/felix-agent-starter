@@ -112,9 +112,9 @@ The setup service uses the image selected by `FELIX_IMAGE`, so setup and runtime
 always use the same release. To select a different tag or an immutable digest:
 
 ```bash
-export FELIX_IMAGE=frdinawan/felix-agent:0.9.0
-# Or pin the verified 0.9.0 multi-architecture digest:
-# export FELIX_IMAGE=frdinawan/felix-agent@sha256:6ffa2aac751b84f59a949a0cf17186e5b95928d8b68a1448323aff9c9b3bab1c
+export FELIX_IMAGE=frdinawan/felix-agent:0.9.1
+# Or pin the verified 0.9.1 multi-architecture digest:
+# export FELIX_IMAGE=frdinawan/felix-agent@sha256:9afea478720ccdd39a755b2faae670383aef8cb745b7df9657394427eca5ba00
 docker compose --profile setup pull
 docker compose --profile setup run --rm setup
 docker compose up -d --wait
@@ -131,15 +131,13 @@ Console. `TS_AUTHKEY` is no longer used; Setup removes it on its next save.
 An existing joined node stays connected, but an ephemeral-key node must rejoin
 from Remote access. See the [0.8.0 release notes](https://github.com/frdteknikelektro/felix-agent/releases/tag/v0.8.0).
 
-The 0.9.0 release adds the Gmail channel, Group Sessions, Owner Console push
-notifications, the Anthropic-compatible Messages API, usage token breakdown,
-Apps administration, rebuilt Settings, vendor-neutral model endpoints, and
-configurable Daily reflection. Existing 9router settings remain compatible
-and can be migrated in Setup. See the
-[0.9.0 release notes](https://github.com/frdteknikelektro/felix-agent/releases/tag/v0.9.0).
+Felix 0.9.1 keeps the server running after malformed requests, improves
+Telegram reconnects and Contact blocking, and fixes permission checks and
+token accounting. After a restart, the Owner Console marks unfinished Runs as
+**Interrupted**. Check what completed before running a job again.
+See the [0.9.1 release notes](https://github.com/frdteknikelektro/felix-agent/releases/tag/v0.9.1).
 
-The 0.9.0 image includes updated Debian FFmpeg 7.1.6 and an upstream-built
-Mbed TLS 3.6.8; the 0.8.0 FFmpeg vulnerability acceptance no longer applies.
+Existing 9router settings remain compatible and can be migrated in Setup.
 
 ## 💾 Persistent data and secrets
 
